@@ -2634,7 +2634,7 @@ window.renderAdvisorLabHTML = function(lang) {
 
   // Parse URL hash if shared link
   function loadFromHash() {
-    // English is the base language; Italian is applied by the translation layer.
+    if (/^zh/i.test(navigator.language || '')) state.lang = 'zh';   // 中文浏览器默认中文，其余默认英文
     const h = window.location.hash.replace(/^#/, '') || window.location.search.replace(/^\?/, '');
     if (!h) return;
     const params = new URLSearchParams(h);
@@ -2665,7 +2665,7 @@ window.renderAdvisorLabHTML = function(lang) {
 
   function updateHash() {
     const p = new URLSearchParams();
-    p.set('lang', window.__xl === 'it' ? 'it' : 'en');
+    p.set('lang', window.__xl === 'it' ? 'it' : state.lang);
     if (state.tab !== 'catalog') p.set('tab', state.tab);
     p.set('prod', state.activeProductId);
     if (state.pkList.length > 0) {
@@ -3003,7 +3003,7 @@ window.renderAdvisorLabHTML = function(lang) {
     document.getElementById('main-nav').innerHTML = navHTML;
 
     const actionsHTML = `
-      <span class="lang-set">🌐 ${[['en','EN'],['it','IT']].map(x => `<button class="ctrl-btn lang-btn ${(window.__xl || (isZh ? 'zh' : 'en')) === x[0] ? 'active-mode' : ''}" onclick="setUILang('${x[0]}')">${x[1]}</button>`).join('')}</span>
+      <span class="lang-set">🌐 ${[['zh','中文'],['en','EN'],['it','IT']].map(x => `<button class="ctrl-btn lang-btn ${(window.__xl || (isZh ? 'zh' : 'en')) === x[0] ? 'active-mode' : ''}" onclick="setUILang('${x[0]}')">${x[1]}</button>`).join('')}</span>
     `;
     document.getElementById('top-actions').innerHTML = actionsHTML;
   }
@@ -3848,16 +3848,16 @@ window.renderAdvisorLabHTML = function(lang) {
       a.forEach(one);
       var d = D[window.__xl];
       [].forEach.call(root.querySelectorAll ? [].concat(root.matches && root.matches('[placeholder],[title],[alt]') ? [root] : [], Array.from(root.querySelectorAll('[placeholder],[title],[alt]'))) : [], function (e) {
-        ['placeholder', 'title', 'alt'].forEach(function (at) { var v = e.getAttribute(at); if (v && d[norm(v)]) e.setAttribute(at, d[norm(v)]); });
+        ['placeholder', 'title', 'alt'].forEach(function (at) { var v = e.getAttribute(at); if (v && d[norm(v)]) { if (!e.__enAttrs) e.__enAttrs = {}; if (e.__enAttrs[at] === undefined) e.__enAttrs[at] = v; e.setAttribute(at, d[norm(v)]); } });
       });
     }
     function restore() {
       var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n;
-      while ((n = w.nextNode())) if (n.__en !== undefined) { n.nodeValue = n.__en; n.__en = undefined; }
+      while ((n = w.nextNode())) if (n.__en !== undefined) { n.nodeValue = n.__en; n.__en = undefined; } [].forEach.call(document.body.querySelectorAll('[placeholder],[title],[alt]'), function (e) { if (e.__enAttrs) { Object.keys(e.__enAttrs).forEach(function (at) { e.setAttribute(at, e.__enAttrs[at]); }); e.__enAttrs = undefined; } });
     }
     window.__i18nApply = function () { apply(document.body); };
     window.setUILang = function (c) {
-      var want = 'en';
+      var want = c === 'zh' ? 'zh' : 'en';
       restore();
       window.__xl = c === 'it' && D.it ? 'it' : null;
       toggleLang(want);
